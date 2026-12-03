@@ -16,7 +16,7 @@
 # XcodeGen an empty folder, and Xcode its package lock files and ibtool's
 # pipes.
 #
-# Four things escape the subfolders and are dealt with on the way out too.
+# Five things escape the subfolders and are dealt with on the way out too.
 # Swift Build (SwiftPM's build system) runs the compiler and the linker
 # without the run's environment, so they use the user's temporary folder:
 #   - swift-generated-sources, where the compiler writes one file for every
@@ -24,12 +24,14 @@
 #     are removed, and the folder with them if nothing else is in it;
 #   - the empty TemporaryDirectory.* folder a link can leave;
 #   - the empty TemporaryItems/NSIRD_xcodebuild_* and NSIRD_swift-* folders;
+#   - the folder, named with a UUID, where the system renders an Icon Composer
+#     icon (<name>1024x1024_NSAppearanceName….png) when Xcode compiles one;
 #   - ibtoold, the helper Xcode leaves running after compiling an asset
 #     catalog or a xib: the one started by this run is stopped.
-# Of the two kinds of empty folders only those that appeared during the run
-# are removed, and only once they have been still for five seconds, so a
-# build going on in another project loses nothing; the run waits for them a
-# few seconds if it has to.
+# Of these three kinds of folders only those that appeared during the run are
+# removed, and only once they have been still for five seconds, so a build
+# going on in another project loses nothing; the run waits for them a few
+# seconds if it has to.
 #
 # The same rule outside the temporary folders: Xcode registers every app it
 # builds with Launch Services, and a test run launches its copy, so each copy
@@ -75,13 +77,14 @@ else
   export TMPDIR="$PRIVATE_TEMP_RUN/"
 fi
 
-# Removes the empty folders the run left outside its own; prints a line for
-# each one that is still too recent to tell whether somebody is using it.
+# Removes the folders the run left outside its own; prints a line for each
+# one that is still too recent to tell whether somebody is using it.
 private_temp_sweep() {
   local now dir name
   now=$(date +%s)
   {
-    find "${private_temp_root%/}" -mindepth 1 -maxdepth 1 -type d -name 'TemporaryDirectory.*' 2>/dev/null
+    find "${private_temp_root%/}" -mindepth 1 -maxdepth 1 -type d \
+      \( -name 'TemporaryDirectory.*' -o -name '????????-????-????-????-????????????' \) 2>/dev/null
     find "${private_temp_root}TemporaryItems" -mindepth 1 -maxdepth 1 -type d \
       \( -name 'NSIRD_xcodebuild_*' -o -name 'NSIRD_swift-*' \) 2>/dev/null
   } | while IFS= read -r dir; do
@@ -91,6 +94,10 @@ private_temp_sweep() {
         case "$private_temp_before" in *"$private_temp_nl$name$private_temp_nl"*) continue ;; esac
         [ "$(ls -A "$dir" 2>/dev/null)" = ".keep-directory" ] || continue
         [ ! -s "$dir/.keep-directory" ] || continue ;;
+      ????????-????-????-????-????????????)
+        case "$private_temp_before" in *"$private_temp_nl$name$private_temp_nl"*) continue ;; esac
+        [ -n "$(ls -A "$dir" 2>/dev/null)" ] || continue
+        [ -z "$(ls -A "$dir" 2>/dev/null | grep -v '_NSAppearanceName.*\.png$')" ] || continue ;;
       *)
         case "$private_temp_before_items" in *"$private_temp_nl$name$private_temp_nl"*) continue ;; esac
         [ -z "$(ls -A "$dir" 2>/dev/null)" ] || continue ;;
@@ -99,7 +106,7 @@ private_temp_sweep() {
       echo "$name"
       continue
     fi
-    rm -f "$dir/.keep-directory"
+    find "$dir" -mindepth 1 -maxdepth 1 -type f \( -name '.keep-directory' -o -name '*_NSAppearanceName*.png' \) -delete 2>/dev/null
     rmdir "$dir" 2>/dev/null
   done
 }
