@@ -36,9 +36,18 @@ final class WindowFrameTests: XCTestCase {
         let original = WindowFrameMemory.defaults
         defer { WindowFrameMemory.defaults = original }
         XCTAssertNil(original, "the tests never touch the user's own window frame")
-        let suite = "com.ivanjlm.visor.tests.frame"
+        // The settings live in a folder of the test's own: a suite named after
+        // a path has its file there, while one with a plain name leaves a
+        // .plist in ~/Library/Preferences that nothing removes.
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("VisorFrameTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let suite = folder.appendingPathComponent("settings").path
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        defer {
+            // Emptied first, so it is not written back once the folder is gone.
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: folder)
+        }
         WindowFrameMemory.defaults = defaults
 
         XCTAssertNil(WindowFrameMemory.restored(), "first launch sizes the window to the image")

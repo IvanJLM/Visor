@@ -10,7 +10,7 @@ Hacen falta Xcode 26 o posterior y XcodeGen (`brew install xcodegen`). El proyec
 - `./scripts/install.sh`: compila en Release en `build/DD`, firma, cierra el Visor que esté abierto, sustituye `/Applications/Visor.app`, la registra con `lsregister` y la abre con `--make-default` para pedir a macOS que sea la app predeterminada de las imágenes. macOS pide confirmar cada cambio en su propio diálogo. Con `--no-default` se salta ese último paso.
 - `./scripts/package.sh`: la misma compilación y firma, comprueba la firma y deja `dist/Visor-<versión>.zip` para llevarlo a otro Mac.
 - `./scripts/benchmark.sh /carpeta/con/imágenes [vueltas]`: compila en `build/Bench` una copia aparte con la prueba de carga dentro (`-D VISOR_BENCH`) y la pasa por la carpeta anotando memoria y latencia. Esa copia nunca se instala.
-- `swiftc -O scripts/generate-test-images.swift -o /tmp/gen && /tmp/gen /tmp/visor-images`: genera el juego de imágenes variadas para `benchmark.sh`.
+- `swiftc -O scripts/generate-test-images.swift -o build/gen && build/gen build/images`: genera el juego de imágenes variadas para `benchmark.sh`.
 - `./scripts/forget-builds.sh`: quita del menú «Abrir con» de Finder todas las copias de Visor salvo `/Applications/Visor.app`. Solo borra su registro en Launch Services; las copias siguen en disco.
 - `./scripts/bump-version.sh major|minor|patch`: sube la versión en `project.yml` y abre una entrada con la fecha en `CHANGELOG.md`, que hay que rellenar.
 
@@ -48,7 +48,7 @@ Los scripts que compilan cargan `scripts/private-temp.sh` (el mismo fichero en t
 - Regla de memoria del README y de `ImageLoader.swift`: una sola cola de descodificación para todas las ventanas y, como mucho, dos mapas de bits por ventana (el que se ve y el siguiente).
 - No pide ningún permiso de macOS: no tiene sandbox, ni fichero de entitlements, ni descripciones de uso en `Info.plist`.
 - No guarda datos propios. Sus preferencias están en el dominio `com.ivanjlm.visor`: `AskedToBecomeDefault` (ya ofreció ser la app predeterminada) y `LastWindowFrame` (sitio y tamaño de la última ventana). No tiene ventana de ajustes.
-- Las pruebas se ejecutan dentro de la propia app: `AppDelegate` lo detecta por `XCTestConfigurationFilePath`. En las pruebas y en la copia de `benchmark.sh`, `WindowFrameMemory` no toca las preferencias reales, para no mover la ventana de la persona.
+- Las pruebas se ejecutan dentro de la propia app: `AppDelegate` lo detecta por `XCTestConfigurationFilePath`. En las pruebas y en la copia de `benchmark.sh`, `WindowFrameMemory` no toca las preferencias reales, para no mover la ventana de la persona. La prueba que guarda un marco usa ajustes propios en un fichero dentro de su carpeta temporal, que borra al acabar: una suite de `UserDefaults` con un nombre a secas deja un `.plist` en `~/Library/Preferences` que nadie quita, así que en las pruebas la suite se nombra siempre con una ruta.
 
 ## Trampas
 
