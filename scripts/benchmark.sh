@@ -4,6 +4,7 @@
 # Usage: ./scripts/benchmark.sh /path/to/folder/with/images [loops]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/private-temp.sh  # nothing stays in the Mac's temporary folders
 DIR="${1:?Usage: $0 /path/to/images [loops]}"
 xcodegen generate --quiet
 xcodebuild -project Visor.xcodeproj -scheme Visor -configuration Release \

@@ -18,6 +18,8 @@ Firma: `project.yml` deja la firma del proyecto en ad hoc (`CODE_SIGN_IDENTITY: 
 
 La CI (`.github/workflows/ci.yml`) corre en cada pull request y en cada push a `main`: `./scripts/test.sh` y una compilación Release que falla si aparece un solo aviso.
 
+Los scripts que compilan cargan `scripts/private-temp.sh` (el mismo fichero en todos los proyectos Swift de Iván): los temporales del compilador, XcodeGen y Xcode van a una carpeta propia de la tanda, que se borra al salir, y las copias de `build/` no quedan en «Abrir con» de Finder. Por eso nunca se lanza `xcodegen` ni `xcodebuild` a mano: siempre el script. Un script nuevo que compile lo carga también, y si tiene su propio `trap … EXIT` llama desde él a `private_temp_clean`.
+
 ## Estructura
 
 - `project.yml`: definición del proyecto para XcodeGen (destinos, esquema, versión, firma y ajustes de compilación).
