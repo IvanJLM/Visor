@@ -1,7 +1,7 @@
 // Generates a varied set of test images (JPEG 12/48/108 MP with EXIF
 // orientations, HEIC, 16-bit PNG, TIFF, CMYK, grayscale, animated GIF, AVIF
 // and an HDR HEIC with a gain map) for scripts/benchmark.sh.
-// Usage: swiftc -O scripts/generate-test-images.swift -o /tmp/gen && /tmp/gen /path/to/empty/folder
+// Usage: swiftc -O scripts/generate-test-images.swift -o build/gen && build/gen /path/to/empty/folder
 
 import Foundation
 import ImageIO
