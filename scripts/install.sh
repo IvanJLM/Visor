@@ -4,6 +4,7 @@
 # Usage: ./scripts/install.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/private-temp.sh  # nothing stays in the Mac's temporary folders
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen first: brew install xcodegen"; exit 1; }
 
