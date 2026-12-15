@@ -1,6 +1,6 @@
 # Visor
 
-Visor de imágenes mínimo y nativo para Mac con Apple Silicon, escrito desde cero en Swift y AppKit, sin código de terceros. Abre todo lo que macOS sabe descodificar (ImageIO), recorre la carpeta con las flechas en el orden de Finder, amplía, gira y voltea la vista, reproduce imágenes animadas y muestra HDR. Dibuja con Core Animation y se cierra al cerrar su última ventana. Lo que hace y lo que no hace está en `README.md`.
+Visor de imágenes mínimo y nativo para Mac con Apple Silicon, escrito desde cero en Swift y AppKit, sin código de terceros. Abre todo lo que macOS sabe descodificar (ImageIO), recorre la carpeta con las flechas en el orden de Finder, amplía, gira y voltea la vista, imprime, reproduce imágenes animadas y muestra HDR. Dibuja con Core Animation y se cierra al cerrar su última ventana. Lo que hace y lo que no hace está en `README.md`.
 
 ## Compilar, probar e instalar
 
@@ -26,6 +26,7 @@ Los scripts que compilan cargan `scripts/private-temp.sh` (el mismo fichero en t
 - `App/Sources/ImageDecoder.swift` e `ImageLoader.swift`: leen la cabecera, descodifican al tamaño que se muestra y lo hacen fuera del hilo principal.
 - `App/Sources/ImageCanvas.swift`: dibuja la imagen y atiende zoom, arrastre y gestos.
 - `App/Sources/ImageWindowController.swift`: una ventana con una imagen y la navegación por la carpeta.
+- `App/Sources/ImagePrinter.swift`: imprime la imagen con la hoja de impresión de macOS (⌘P), tal como se ve en pantalla y ajustada al papel.
 - `App/Sources/FolderScanner.swift`: lista las imágenes de la carpeta en el orden de Finder.
 - `App/Sources/WindowChrome.swift` y `WindowFrameMemory.swift`: esconden la barra de título y recuerdan el sitio y el tamaño de la última ventana.
 - `App/Sources/DefaultViewer.swift`: pide a macOS ser la app predeterminada.
@@ -39,11 +40,12 @@ Los scripts que compilan cargan `scripts/private-temp.sh` (el mismo fichero en t
 ## Convenciones de este proyecto
 
 - Identificador de bundle: `com.ivanjlm.visor` (el de las pruebas, `com.ivanjlm.visor.tests`).
-- La versión vive en `project.yml`: `MARKETING_VERSION` (1.3.1) y `CURRENT_PROJECT_VERSION` (5, sube de uno en uno). `Info.plist` las toma de ahí. Se cambian con `bump-version.sh`, nunca a mano. No hay etiquetas de git.
-- La interfaz, los comentarios del código, el `README.md`, el `CHANGELOG.md` y los mensajes de commit están en inglés. El commit de una versión se titula «Visor 1.3.1: ...».
+- La versión vive en `project.yml`: `MARKETING_VERSION` (1.4.0) y `CURRENT_PROJECT_VERSION` (6, sube de uno en uno). `Info.plist` las toma de ahí. Se cambian con `bump-version.sh`, nunca a mano. No hay etiquetas de git.
+- La interfaz, los comentarios del código, el `README.md`, el `CHANGELOG.md` y los mensajes de commit están en inglés. El commit de una versión se titula «Visor 1.4.0: ...».
 - En el historial cada cambio entra por una rama y un pull request fusionado con commit de fusión.
 - Solo Apple Silicon (`arm64`), macOS 15 o posterior, Swift en modo 5. AppKit a mano, sin nib ni dependencias externas.
 - Los tipos que abre están en `Info.plist`: `public.image` y una lista de formatos concretos (JPEG, HEIC, PNG, GIF, WebP, AVIF, TIFF, JPEG XL, RAW de cámara, PSD y más), todos como visor.
+- Imprimir no descodifica nada hasta que se pide ni guarda un mapa de bits mientras la hoja está abierta: dibuja en el papel los píxeles del fichero, que ImageIO descodifica al dibujarlos. Con una hoja abierta, `validateMenuItem` desactiva las órdenes de la ventana para que las flechas y ⌘⌫ lleguen a los campos de la hoja.
 - No modifica las imágenes: girar y voltear solo afectan a la vista. Lo único que toca en disco es «Move to Trash», que manda el fichero a la papelera.
 - Regla de memoria del README y de `ImageLoader.swift`: una sola cola de descodificación para todas las ventanas y, como mucho, dos mapas de bits por ventana (el que se ve y el siguiente).
 - No pide ningún permiso de macOS: no tiene sandbox, ni fichero de entitlements, ni descripciones de uso en `Info.plist`.

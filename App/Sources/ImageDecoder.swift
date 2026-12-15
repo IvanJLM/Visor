@@ -43,6 +43,14 @@ enum ImageDecoder {
         CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary)
     }
 
+    /// The file's pixels as stored (not yet turned upright), without a copy
+    /// of Visor's own: ImageIO decodes them each time the image is drawn and
+    /// keeps nothing afterwards. This is what printing draws on the paper.
+    static func storedImage(for url: URL) -> CGImage? {
+        guard let source = source(for: url), CGImageSourceGetCount(source) > 0 else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCache: false] as CFDictionary)
+    }
+
     static func info(for url: URL, source: CGImageSource, checkGainMap: Bool) -> ImageInfo? {
         guard CGImageSourceGetCount(source) > 0,
               let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],

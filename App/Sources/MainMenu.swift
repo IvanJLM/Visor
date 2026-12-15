@@ -18,6 +18,7 @@ enum MainMenu {
         let file = submenu(in: main, title: "File")
         file.addItem(item("Open…", #selector(AppDelegate.showOpenPanel(_:)), "o"))
         file.addItem(item("Close", #selector(NSWindow.performClose(_:)), "w"))
+        file.addItem(item("Print…", #selector(ImageWindowController.printImage(_:)), "p"))
         file.addItem(.separator())
         file.addItem(item("Show in Finder", #selector(ImageWindowController.showInFinder(_:)), "r", [.command, .shift]))
         file.addItem(item("Open in Preview", #selector(ImageWindowController.openInPreview(_:)), "p", [.command, .shift]))
