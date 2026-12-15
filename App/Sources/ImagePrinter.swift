@@ -5,7 +5,7 @@ import AppKit
 enum ImagePrinter {
     /// A print job for `image` turned and mirrored by `orientation`, on paper
     /// that starts out the same shape as the image (landscape for a wide one).
-    /// The paper, its orientation and the scale can be changed in the sheet.
+    /// The paper and its orientation can be changed in the sheet.
     static func operation(for image: CGImage, orientation: ViewOrientation, title: String) -> NSPrintOperation {
         let view = PrintedImageView(image: image, orientation: orientation)
         let info = NSPrintInfo.shared.copy() as! NSPrintInfo
@@ -16,9 +16,11 @@ enum ImagePrinter {
         info.bottomMargin = 0
         info.leftMargin = 0
         info.rightMargin = 0
+        // The image always fills the paper: the sheet offers no scale.
+        info.scalingFactor = 1
         let operation = NSPrintOperation(view: view, printInfo: info)
         operation.jobTitle = title
-        operation.printPanel.options.formUnion([.showsPaperSize, .showsOrientation, .showsScaling])
+        operation.printPanel.options.formUnion([.showsPaperSize, .showsOrientation])
         return operation
     }
 }
@@ -49,8 +51,8 @@ final class PrintedImageView: NSView {
 
     // MARK: Pagination
 
-    // Always one page. macOS asks again each time the paper, its orientation
-    // or the scale change in the sheet, and the image is laid out again.
+    // Always one page. macOS asks again each time the paper or its
+    // orientation change in the sheet, and the image is laid out again.
     override func knowsPageRange(_ range: NSRangePointer) -> Bool {
         if let info = NSPrintOperation.current?.printInfo { layOut(for: info) }
         range.pointee = NSRange(location: 1, length: 1)
@@ -66,17 +68,14 @@ final class PrintedImageView: NSView {
     override func locationOfPrintRect(_ rect: NSRect) -> NSPoint { .zero }
 
     /// Makes the view the size of the paper and fits the image into the
-    /// area the printer can mark. macOS applies the sheet's scale to
-    /// everything the view draws, so the view is measured in scaled points:
-    /// at 50 % the image comes out half the size, still centred.
+    /// area the printer can mark.
     func layOut(for info: NSPrintInfo) {
-        let scale = info.scalingFactor > 0 ? info.scalingFactor : 1
         let paper = info.paperSize
         var printable = info.imageablePageBounds.intersection(CGRect(origin: .zero, size: paper))
         if printable.isEmpty { printable = CGRect(origin: .zero, size: paper) }
-        setFrameSize(NSSize(width: paper.width / scale, height: paper.height / scale))
+        setFrameSize(paper)
         let fitted = Self.fit(shownSize, into: printable.size)
-        imageRect = CGRect(x: printable.midX / scale - fitted.width / 2, y: printable.midY / scale - fitted.height / 2,
+        imageRect = CGRect(x: printable.midX - fitted.width / 2, y: printable.midY - fitted.height / 2,
                            width: fitted.width, height: fitted.height)
     }
 

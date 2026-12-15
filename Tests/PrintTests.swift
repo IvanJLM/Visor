@@ -131,20 +131,14 @@ final class PrintTests: XCTestCase {
         XCTAssertTrue(sheet.isRed(0.75, 0.5))
     }
 
-    /// The sheet's scale makes the image smaller around the centre of the paper.
-    func testScaleShrinksTheImageAroundTheCentre() throws {
-        let folder = try scratchFolder()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let operation = ImagePrinter.operation(for: TestImages.halves(width: 400, height: 200), orientation: .identity, title: "half")
-        operation.printInfo.scalingFactor = 0.5
-        let sheet = try printed(operation, in: folder)
-        XCTAssertGreaterThan(sheet.width, sheet.height)
-        XCTAssertTrue(sheet.isBlank(0.15, 0.5))
-        XCTAssertTrue(sheet.isRed(0.35, 0.5))
-        XCTAssertTrue(sheet.isBlue(0.65, 0.5))
-        XCTAssertTrue(sheet.isBlank(0.85, 0.5))
-        XCTAssertTrue(sheet.isBlank(0.5, 0.2))
-        XCTAssertTrue(sheet.isBlank(0.5, 0.8))
+    /// The image always fills the paper: the sheet offers the paper and its
+    /// orientation, not a scale.
+    func testTheSheetOffersPaperAndOrientationButNoScale() {
+        let operation = ImagePrinter.operation(for: TestImages.halves(width: 400, height: 200), orientation: .identity, title: "wide")
+        XCTAssertTrue(operation.printPanel.options.isSuperset(of: [.showsPaperSize, .showsOrientation]))
+        XCTAssertFalse(operation.printPanel.options.contains(.showsScaling))
+        XCTAssertEqual(operation.printInfo.scalingFactor, 1)
+        XCTAssertEqual(operation.printInfo.orientation, .landscape)
     }
 
     /// From a window: the file's own pixels, upright (EXIF) and then turned
