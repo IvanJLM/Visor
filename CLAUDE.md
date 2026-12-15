@@ -35,6 +35,7 @@ Los scripts que compilan cargan `scripts/private-temp.sh` (el mismo fichero en t
 - `Tests/`: pruebas XCTest. No hay imágenes en el repositorio: `TestSupport.swift` las crea en memoria.
 - `scripts/`: los scripts de arriba.
 - `CHANGELOG.md`: una entrada por versión.
+- `docs/traspaso.md`: dónde se quedó la última sesión y qué viene.
 - `build/`, `dist/` y `Visor.xcodeproj`: se generan y git los ignora.
 
 ## Convenciones de este proyecto
