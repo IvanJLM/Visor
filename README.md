@@ -36,6 +36,8 @@ you are not looking at an image.
 - **Rotate and flip** the view (⌘L, ⌘R). EXIF orientation is always respected.
 - **Animated GIF, APNG, WebP and HEICS**, one frame in memory at a time.
 - **HDR photos** (iPhone gain maps, PQ and HLG) in real HDR on HDR displays.
+- **Print** (⌘P) with macOS's own sheet: the image as it is on screen,
+  rotation and flips included, as large as the paper allows.
 - **Copy** (⌘C), **Move to Trash** (⌘⌫), **Show in Finder** (⇧⌘R),
   **Open in Preview** (⇧⌘P), **full screen** (⌃⌘F, Esc to leave).
 - **The title bar disappears into the image**: the window buttons, the file
@@ -57,6 +59,7 @@ There are no preferences, no toolbar, no slideshow and no auto-updates.
 | ⌘+ / ⌘− | Zoom in / out |
 | ⌘L / ⌘R | Rotate left / right |
 | ⌘C | Copy the image |
+| ⌘P | Print |
 | ⌘⌫ | Move to Trash and show the next image |
 | ⇧⌘R / ⇧⌘P | Show in Finder / open in Preview |
 | ⌃⌘F, Esc | Enter / leave full screen |
@@ -86,6 +89,8 @@ display:
   CPU time, at any size.
 - Zooming to actual pixels decodes straight into Visor's own copy: two
   bitmaps of the image while it decodes, then one.
+- Printing draws the file straight onto the paper: its pixels are decoded as
+  they are drawn and no bitmap is kept while the print sheet is open.
 - Menus are built in code (no nib to load), there are no timers and nothing
   runs while you look at an image.
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 — 2026-12-15
+
+- Print… (⌘P) opens macOS's print sheet for the image as it is on screen,
+  rotated and flipped the same way. The image fills the paper, which starts
+  out landscape for a wide image and portrait for a tall one; paper size,
+  orientation and scale can be changed in the sheet. An animation prints the
+  frame it is showing.
+- The paper gets every pixel of the file in its own color profile. Nothing
+  is decoded until you print, and no bitmap is kept while the sheet is open.
+- While the sheet is open the menu commands leave the image alone, so the
+  arrow keys and ⌘⌫ work in the sheet's own fields.
+
 ## 1.3.1 — 2026-10-29
 
 - Finder's "Open With" lists Visor only once. Every build Xcode made

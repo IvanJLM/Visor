@@ -398,6 +398,27 @@ final class ImageWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         }
     }
 
+    /// ⌘P: macOS's own print sheet, for the image as it is on screen (turned
+    /// and mirrored the same way). Costs nothing until asked.
+    @objc func printImage(_ sender: Any?) {
+        guard let window, let operation = printOperation() else { return }
+        operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+    }
+
+    /// The paper gets the file's own pixels, all of them and in their own
+    /// color profile, not the bitmap prepared for this display. They are
+    /// decoded as they are drawn, so no bitmap is kept while the sheet is open.
+    func printOperation() -> NSPrintOperation? {
+        guard let info else { return nil }
+        let title = info.url.lastPathComponent
+        // An animation prints the frame it is showing.
+        if animation != nil, let frame = canvas.imageView.currentImage {
+            return ImagePrinter.operation(for: frame, orientation: orientation, title: title)
+        }
+        guard let stored = ImageDecoder.storedImage(for: info.url) else { return nil }
+        return ImagePrinter.operation(for: stored, orientation: info.storedOrientation.then(orientation), title: title)
+    }
+
     @objc func showInFinder(_ sender: Any?) {
         guard let url = currentURL else { return }
         NSWorkspace.shared.activateFileViewerSelecting([url])
@@ -414,12 +435,16 @@ final class ImageWindowController: NSWindowController, NSWindowDelegate, NSMenuI
     }
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        // Under a sheet (the print sheet) the image stays as it is, and keys
+        // such as the arrows and ⌘⌫ go to the sheet's own fields.
+        if window?.attachedSheet != nil { return false }
         switch item.action {
         case #selector(rotateLeft(_:)), #selector(rotateRight(_:)), #selector(flipHorizontal(_:)), #selector(flipVertical(_:)):
             return info != nil && animation == nil
         case #selector(previousImage(_:)), #selector(nextImage(_:)), #selector(firstImage(_:)), #selector(lastImage(_:)):
             return files.count > 1
-        case #selector(zoomIn(_:)), #selector(zoomOut(_:)), #selector(actualSize(_:)), #selector(zoomToFit(_:)):
+        case #selector(zoomIn(_:)), #selector(zoomOut(_:)), #selector(actualSize(_:)), #selector(zoomToFit(_:)),
+             #selector(printImage(_:)):
             return info != nil
         default:
             return currentURL != nil
